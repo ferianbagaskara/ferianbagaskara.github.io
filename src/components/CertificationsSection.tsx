@@ -1,38 +1,31 @@
-import { ArrowUpRight } from 'lucide-react';
 import { portfolio } from '../data/portfolio';
 import { SectionRow } from './SectionRow';
 
 export function CertificationsSection() {
   return (
-    <SectionRow id="certifications" index="04 // CERTIFICATIONS">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <SectionRow id="certifications" index="04  CERTIFICATIONS">
+      <div className="divide-y divide-hairline-subtle">
         {portfolio.certifications.map((cert) => (
           <article
             key={cert.credlyUrl}
-            className="flex flex-col justify-between rounded-lg border border-hairline p-4 transition-colors hover:border-control-border hover:bg-surface/50"
+            className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
           >
-            <div>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-subtle">
-                [{cert.tier}]
-              </span>
-              <h2 className="mt-2 text-[15px] font-semibold leading-snug text-ink">
+            <div className="min-w-0">
+              <h2 className="text-[15px] font-semibold leading-snug text-ink">
                 {cert.name}
               </h2>
-              <p className="mt-2 font-mono text-[11px] text-subtle tabular-nums-clean">
-                {cert.issuer} · Issued {cert.issued} · Expires {cert.expires}
+              <p className="mt-0.5 text-xs text-muted tabular-nums-clean">
+                {cert.issuer} · {cert.issued} – {cert.expires}
               </p>
             </div>
-            <div className="mt-4">
-              <a
-                href={cert.credlyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-xs text-accent transition-colors hover:text-accent-hover"
-              >
-                <span>Verify on Credly</span>
-                <ArrowUpRight size={12} strokeWidth={1.75} aria-hidden="true" />
-              </a>
-            </div>
+            <a
+              href={cert.credlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-fit shrink-0 text-[13px] font-medium text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+            >
+              Verify <span aria-hidden="true">↗</span>
+            </a>
           </article>
         ))}
       </div>
