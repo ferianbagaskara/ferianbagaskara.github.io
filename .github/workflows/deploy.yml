@@ -33,6 +33,72 @@ jobs:
       - name: Typecheck and Build
         run: npm run build
 
+      - name: Verify compiled dist artifact
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const path = require('node:path');
+
+          const distDir = path.resolve('dist');
+          const indexPath = path.join(distDir, 'index.html');
+
+          if (!fs.existsSync(indexPath)) {
+            console.error('ERROR: dist/index.html is missing.');
+            process.exit(1);
+          }
+
+          const html = fs.readFileSync(indexPath, 'utf8');
+
+          if (html.includes('/src/main.tsx')) {
+            console.error('ERROR: dist/index.html still references /src/main.tsx.');
+            process.exit(1);
+          }
+
+          const hasAssetScript = /<script\b[^>]*\bsrc=["']\/assets\/[^"']+\.js(?:\?[^"']*)?(?:#[^"']*)?["'][^>]*>/i.test(html);
+          if (!hasAssetScript) {
+            console.error('ERROR: dist/index.html lacks a compiled /assets/*.js <script> tag.');
+            process.exit(1);
+          }
+
+          const attrRegex = /\b(?:src|href)=["'](\/(?!\/)[^"']*)["']/gi;
+          const refs = new Set();
+          let match;
+          while ((match = attrRegex.exec(html)) !== null) {
+            const cleanPath = match[1].split('#')[0].split('?')[0];
+            if (cleanPath && cleanPath !== '/') {
+              refs.add(cleanPath);
+            }
+          }
+
+          const assetJs = [...refs].filter((p) => p.startsWith('/assets/') && p.endsWith('.js'));
+          const assetCss = [...refs].filter((p) => p.startsWith('/assets/') && p.endsWith('.css'));
+
+          if (assetJs.length === 0) {
+            console.error('ERROR: dist/index.html lacks a compiled /assets/*.js reference.');
+            process.exit(1);
+          }
+
+          if (assetCss.length === 0) {
+            console.error('ERROR: dist/index.html lacks a compiled /assets/*.css reference.');
+            process.exit(1);
+          }
+
+          const missing = [];
+          for (const ref of refs) {
+            const target = path.join(distDir, ref.replace(/^\/+/, ''));
+            if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
+              missing.push(ref);
+            }
+          }
+
+          if (missing.length > 0) {
+            console.error('ERROR: Missing files referenced by dist/index.html:', missing);
+            process.exit(1);
+          }
+
+          console.log('Verified dist/index.html assets:', [...refs].sort());
+          EOF
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -48,3 +114,60 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Smoke check live deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SITE_URL="https://ferianbagaskara.github.io"
+          MAX_ATTEMPTS=6
+          SLEEP_SECONDS=10
+
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            echo "Smoke check attempt ${attempt}/${MAX_ATTEMPTS}: ${SITE_URL}/"
+
+            RESPONSE="$(curl -sS -L -H "Cache-Control: no-cache" -w "\n%{http_code}" "${SITE_URL}/" || true)"
+            STATUS="$(printf '%s' "$RESPONSE" | tail -n1)"
+            BODY="$(printf '%s' "$RESPONSE" | sed '$d')"
+
+            FAIL_REASON=""
+
+            if [ "$STATUS" != "200" ]; then
+              FAIL_REASON="Expected HTTP 200 for ${SITE_URL}/, got '${STATUS}'"
+            elif printf '%s' "$BODY" | grep -q '/src/main.tsx'; then
+              FAIL_REASON="Live HTML still contains /src/main.tsx"
+            else
+              ASSETS="$(printf '%s' "$BODY" | grep -oE "/assets/[^\"' >]+\.(js|css)" | sort -u || true)"
+              JS_COUNT="$(printf '%s\n' "$ASSETS" | grep -c '\.js$' || true)"
+              CSS_COUNT="$(printf '%s\n' "$ASSETS" | grep -c '\.css$' || true)"
+
+              if [ "$JS_COUNT" -eq 0 ] || [ "$CSS_COUNT" -eq 0 ]; then
+                FAIL_REASON="Expected compiled /assets/*.js and /assets/*.css URLs (found JS=${JS_COUNT}, CSS=${CSS_COUNT})"
+              else
+                while IFS= read -r asset; do
+                  [ -z "$asset" ] && continue
+                  ASSET_STATUS="$(curl -sS -L -o /dev/null -w "%{http_code}" "${SITE_URL}${asset}" || true)"
+                  if [ "$ASSET_STATUS" != "200" ]; then
+                    FAIL_REASON="Asset ${asset} returned HTTP '${ASSET_STATUS}'"
+                    break
+                  fi
+                  echo "  OK 200 ${asset}"
+                done <<< "$ASSETS"
+              fi
+            fi
+
+            if [ -z "$FAIL_REASON" ]; then
+              echo "Live deployment smoke check passed."
+              exit 0
+            fi
+
+            echo "  WARN: ${FAIL_REASON}"
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "  Retrying in ${SLEEP_SECONDS}s..."
+              sleep "$SLEEP_SECONDS"
+            fi
+          done
+
+          echo "ERROR: Live deployment smoke check failed after ${MAX_ATTEMPTS} attempts."
+          exit 1
