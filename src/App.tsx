@@ -105,7 +105,7 @@ export default function App() {
         onToggleTheme={toggleTheme}
         onSelectSection={handleSelectSection}
       />
-      <main id="main-content" className="mx-auto max-w-[900px] px-6">
+      <main id="main-content" className="mx-auto max-w-[900px] px-4 sm:px-6">
         <OverviewSection />
         <ProjectsSection />
         <ExperienceSection />

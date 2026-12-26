@@ -10,15 +10,17 @@ export function ExperienceSection() {
             key={`${item.role}-${item.period}`}
             className="py-6 first:pt-0 last:pb-0"
           >
-            <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <h2 className="text-[15px] font-semibold text-ink sm:text-base">
+            <div className="grid grid-cols-1 gap-y-0.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-x-4">
+              <h2 className="text-[15px] font-semibold text-ink sm:col-start-1 sm:row-start-1 sm:text-base">
                 {item.role}
               </h2>
-              <span className="shrink-0 font-mono text-xs text-subtle tabular-nums-clean">
+              <p className="text-sm text-muted sm:col-start-1 sm:row-start-2">
+                {item.organization}
+              </p>
+              <span className="mt-0.5 font-mono text-xs text-subtle tabular-nums-clean sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-self-end">
                 {item.period}
               </span>
             </div>
-            <p className="mt-0.5 text-sm text-muted">{item.organization}</p>
             <ul className="mt-3 space-y-1.5">
               {item.impacts.map((impact) => (
                 <li

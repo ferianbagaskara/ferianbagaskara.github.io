@@ -8,7 +8,7 @@ export function CertificationsSection() {
         {portfolio.certifications.map((cert) => (
           <article
             key={cert.credlyUrl}
-            className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+            className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:items-baseline"
           >
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold leading-snug text-ink">
@@ -22,9 +22,11 @@ export function CertificationsSection() {
               href={cert.credlyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-fit shrink-0 text-[13px] font-medium text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+              className="-my-2 inline-flex min-h-11 min-w-11 w-fit shrink-0 items-center text-[13px] font-medium text-accent transition-colors hover:text-accent-hover sm:my-0 lg:inline lg:min-h-0 lg:min-w-0"
             >
-              Verify <span aria-hidden="true">↗</span>
+              <span className="underline underline-offset-4">
+                Verify <span aria-hidden="true">↗</span>
+              </span>
             </a>
           </article>
         ))}

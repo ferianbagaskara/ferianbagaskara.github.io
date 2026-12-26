@@ -8,7 +8,7 @@ export function PersonalBuildsSection() {
         {portfolio.personalBuilds.map((build) => (
           <article
             key={build.name}
-            className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+            className="flex flex-col gap-1 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6 lg:items-baseline"
           >
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold leading-snug text-ink">
@@ -18,14 +18,16 @@ export function PersonalBuildsSection() {
                 {build.summary}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-2 text-[13px] font-medium">
+            <div className="-my-2 flex shrink-0 items-center gap-2.5 text-[13px] font-medium sm:my-0 sm:gap-2">
               <a
                 href={build.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+                className="inline-flex min-h-11 min-w-11 items-center text-accent transition-colors hover:text-accent-hover lg:inline lg:min-h-0 lg:min-w-0"
               >
-                Live <span aria-hidden="true">↗</span>
+                <span className="underline underline-offset-4">
+                  Live <span aria-hidden="true">↗</span>
+                </span>
               </a>
               <span className="text-subtle" aria-hidden="true">
                 ·
@@ -34,9 +36,11 @@ export function PersonalBuildsSection() {
                 href={build.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-accent underline underline-offset-4 transition-colors hover:text-accent-hover"
+                className="inline-flex min-h-11 min-w-11 items-center text-accent transition-colors hover:text-accent-hover lg:inline lg:min-h-0 lg:min-w-0"
               >
-                GitHub <span aria-hidden="true">↗</span>
+                <span className="underline underline-offset-4">
+                  GitHub <span aria-hidden="true">↗</span>
+                </span>
               </a>
             </div>
           </article>

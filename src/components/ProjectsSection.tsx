@@ -13,9 +13,21 @@ export function ProjectsSection() {
             <p className="mt-1.5 text-sm leading-relaxed text-muted">
               {project.outcome}
             </p>
-            <p className="mt-2.5 font-mono text-xs text-subtle">
-              {project.stack.join(' · ')}
-            </p>
+            <ul
+              aria-label={`${project.title} technologies`}
+              className="mt-2.5 flex flex-wrap items-center gap-y-1 font-mono text-xs leading-relaxed text-subtle"
+            >
+              {project.stack.map((tech, index) => (
+                <li key={tech} className="inline-flex max-w-full items-center">
+                  <span className="break-words">{tech}</span>
+                  {index < project.stack.length - 1 && (
+                    <span className="mx-1.5 select-none" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </article>
         ))}
       </div>
