@@ -5,6 +5,8 @@ export interface NavItem {
 
 export interface InfrastructureProject {
   title: string;
+  challenge: string;
+  contribution: string;
   outcome: string;
   stack: string[];
 }
@@ -53,21 +55,29 @@ export const portfolio = {
   projects: [
     {
       title: 'Hybrid Multi-Cloud Banking Network',
+      challenge: 'Connect on-premises and multi-cloud environments reliably.',
+      contribution:
+        'Designed traffic flows, hybrid connectivity, DNS architecture, and load balancing across three availability zones.',
       outcome:
-        'Enabled flexible workload scaling and development environment provisioning across multi-cloud environments.',
-      stack: [
-        'AWS Transit Gateway',
-        'Google Cloud Interconnect',
-        'VPC',
-        'DNS',
-        'BGP',
-      ],
+        'Established scalable hybrid-cloud connectivity with multi-AZ workload access.',
+      stack: ['AWS', 'Google Cloud', 'Transit Gateway', 'Interconnect', 'BGP', 'DNS', 'Network Load Balancer'],
     },
     {
       title: 'Network Observability Pipeline',
+      challenge: 'Centralize fragmented network monitoring data.',
+      contribution:
+        'Built an automated pipeline for data ingestion, processing, storage, and visualization.',
+      outcome: 'Enabled centralized monitoring and proactive network visibility.',
+      stack: ['Python', 'SolarWinds', 'SQL Server', 'Linux', 'Cron', 'Grafana'],
+    },
+    {
+      title: 'Out-of-Band Network Reengineering',
+      challenge: 'Modernize dedicated network management infrastructure.',
+      contribution:
+        'Redesigned and implemented network connectivity, VLANs, routing, switching, AAA, and SNMP.',
       outcome:
-        'Delivered centralized dashboards and proactive alerting for the on-premises network.',
-      stack: ['Python', 'SolarWinds', 'SQL Server', 'Grafana'],
+        'Established structured management connectivity with access control and monitoring.',
+      stack: ['Cisco', 'Juniper', 'VLAN', 'Routing', 'AAA', 'SNMP'],
     },
   ] as InfrastructureProject[],
   experience: [
