@@ -19,3 +19,6 @@ Thumbs.db
 .agents/
 AGENTS.md
 docs/
+
+# Local browser verification evidence
+test-results/
